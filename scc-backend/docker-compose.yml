@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: scc_postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: scc_admin
+      POSTGRES_PASSWORD: superseguro
+      POSTGRES_DB: scc_db
+    volumes:
+      - scc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scc_admin -d scc_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  scc_pgdata:
+    driver: local

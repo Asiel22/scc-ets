@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+
+/*
+  Design system for SCC — a premium, minimalist, corporate B2B SaaS.
+  Dark-first color tokens with subtle accents. Consumed via Tailwind utilities
+  (e.g. bg-surface, text-fg-muted, border-line, text-accent).
+*/
+@theme {
+  --font-sans:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+
+  /* Neutral surfaces (dark) */
+  --color-canvas: #0a0b0f;
+  --color-surface: #101218;
+  --color-surface-2: #161922;
+  --color-elevated: #1c2029;
+
+  /* Borders / hairlines */
+  --color-line: #23262f;
+  --color-line-strong: #2e323d;
+
+  /* Foreground */
+  --color-fg: #f4f5f7;
+  --color-fg-muted: #a1a5b0;
+  --color-fg-subtle: #6b6f7b;
+
+  /* Accent — a restrained corporate indigo/blue */
+  --color-accent: #6366f1;
+  --color-accent-hover: #7c7ff5;
+  --color-accent-soft: rgba(99, 102, 241, 0.12);
+  --color-accent-ring: rgba(99, 102, 241, 0.35);
+
+  /* Feedback */
+  --color-danger: #f87171;
+
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Respect device safe areas (notch / dynamic island / home indicator)
+     so the layout is flawless on iPhone 17 Pro Max and similar. */
+  #root {
+    min-height: 100svh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* Neutralize the aggressive autofill styling in webkit for dark forms */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-fg);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface-2) inset;
+    caret-color: var(--color-fg);
+    transition: background-color 9999s ease-in-out 0s;
+  }
+}

@@ -1,0 +1,113 @@
+flowchart LR
+  subgraph ACTORES_IZQ["Actores"]
+    direction TB
+    A_TRANSITO((Oficial<br/>de tránsito))
+    A_ADMIN((Administrador<br/>SCC))
+    A_GRUA((Operador<br/>de grúa))
+    A_DEP((Encargado<br/>depósito))
+    A_MA((Oficial<br/>medio ambiente))
+    A_CIUD((Ciudadano))
+    A_SEMOVI((SEMOVI))
+    A_SISTEMA((Sistema))
+  end
+
+  subgraph SCC["«Sistema SCC»"]
+    direction TB
+
+    subgraph PKG_AUTH["Autenticación"]
+      CU01([CU01 Iniciar sesión])
+      CU02([CU02 Cambiar contraseña])
+    end
+
+    subgraph PKG_CAP["Captura e infracciones"]
+      CU03([CU03 Capturar infracción])
+      CU04([CU04 Adjuntar evidencia])
+      CU05([CU05 Offline y sync])
+      CU06([CU06 Solicitar grúa])
+      CU07([CU07 Estado grúa / recordatorio])
+    end
+
+    subgraph PKG_ADMIN["Administración"]
+      CU08([CU08 Supervisar infracciones])
+      CU09([CU09 Editar / anular])
+      CU10([CU10 Consultar auditoría])
+      CU11([CU11 Descargar ZIP evidencias])
+      CU12([CU12 Estadísticas admin])
+    end
+
+    subgraph PKG_SEMOVI["Integración SEMOVI"]
+      CU13([CU13 Registrar infracción SEMOVI])
+      CU14([CU14 Estadísticas SEMOVI])
+    end
+
+    subgraph PKG_OPS["Operaciones campo"]
+      CU15([CU15 Iniciar traslado])
+      CU16([CU16 Consultar corralones])
+      CU17([CU17 Ingresar a depósito])
+      CU18([CU18 Registrar egreso])
+    end
+
+    subgraph PKG_FIN["Finanzas y ciudadano"]
+      CU19([CU19 Generar línea captura])
+      CU20([CU20 Consultar / pagar adeudo])
+    end
+
+    subgraph PKG_QUEJAS["Quejas"]
+      CU21([CU21 Registrar queja])
+      CU22([CU22 Resolver queja admin])
+    end
+
+    subgraph PKG_NOTIF["Notificaciones"]
+      CU23([CU23 Notificar infracción web])
+    end
+
+    subgraph PKG_MA["Medio ambiente"]
+      CU24([CU24 Solicitar apoyo MA])
+      CU25([CU25 Atender apoyo tránsito])
+    end
+  end
+
+  A_TRANSITO --> CU01
+  A_TRANSITO --> CU02
+  A_TRANSITO --> CU03
+  A_TRANSITO --> CU04
+  A_TRANSITO --> CU05
+  A_TRANSITO --> CU06
+  A_TRANSITO --> CU07
+  A_TRANSITO --> CU25
+
+  A_ADMIN --> CU01
+  A_ADMIN --> CU08
+  A_ADMIN --> CU09
+  A_ADMIN --> CU10
+  A_ADMIN --> CU11
+  A_ADMIN --> CU12
+  A_ADMIN --> CU19
+  A_ADMIN --> CU22
+
+  A_GRUA --> CU04
+  A_GRUA --> CU15
+  A_GRUA --> CU16
+
+  A_DEP --> CU16
+  A_DEP --> CU17
+  A_DEP --> CU18
+
+  A_MA --> CU01
+  A_MA --> CU24
+
+  A_CIUD --> CU20
+  A_CIUD --> CU21
+  A_CIUD --> CU23
+
+  A_SEMOVI --> CU13
+  A_SEMOVI --> CU14
+
+  A_SISTEMA --> CU23
+
+  CU03 -.->|include| CU04
+  CU03 -.->|extend offline| CU05
+  CU06 -.->|extend| CU07
+  CU03 -.->|trigger| CU23
+  CU13 -.->|trigger| CU23
+  CU24 -.->|precede| CU25

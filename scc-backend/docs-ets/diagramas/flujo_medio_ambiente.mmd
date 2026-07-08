@@ -1,0 +1,40 @@
+sequenceDiagram
+  autonumber
+  participant MA as Oficial medio ambiente
+  participant FEMA as Frontend /medio-ambiente
+  participant AT as Agente tránsito
+  participant FEAT as Frontend /apoyo
+  participant API as Backend API
+  participant DB as PostgreSQL
+
+  MA->>FEMA: Solicitar apoyo (GPS + ubicación)
+  FEMA->>API: POST /api/medio-ambiente/solicitudes (JWT)
+  API->>DB: INSERT solicitudes_apoyo estatus pendiente
+  API-->>FEMA: solicitudId
+  FEMA-->>MA: Confirmación solicitud enviada
+
+  AT->>FEAT: Ver solicitudes pendientes
+  FEAT->>API: GET /api/medio-ambiente/solicitudes (JWT transito)
+  API->>DB: SELECT pendientes
+  API-->>FEAT: Lista solicitudes
+
+  AT->>FEAT: Atender solicitud
+  FEAT->>API: POST /api/medio-ambiente/solicitudes/:id/atender
+  API->>DB: UPDATE estatus en_camino · oficial_asignado_id
+  API-->>FEAT: Solicitud asignada + notificación simulada
+
+  MA->>FEMA: Consultar estado (aviso web)
+  FEMA->>API: GET /api/medio-ambiente/solicitudes
+  API->>DB: SELECT por solicitante
+  API-->>FEMA: estatus en_camino
+  FEMA-->>MA: Apoyo en camino visible
+
+  AT->>FEAT: Completar apoyo
+  FEAT->>API: PATCH /api/medio-ambiente/solicitudes/:id/estatus (completada)
+  API->>DB: UPDATE estatus completada
+  API-->>FEAT: Cierre operativo
+
+  MA->>FEMA: Verificar completada
+  FEMA->>API: GET solicitudes
+  API-->>FEMA: estatus completada
+  FEMA-->>MA: Apoyo finalizado

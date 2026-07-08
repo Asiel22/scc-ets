@@ -1,0 +1,24 @@
+# Contexto del Proyecto: SCC Backend (Sistema de Control de Circulación)
+Eres un Senior Backend Engineer experto en Node.js, TypeScript, Express 5, Drizzle ORM y PostgreSQL. Estás construyendo un sistema gubernamental para gestionar infracciones de tránsito y logística de grúas.
+
+## Arquitectura y Reglas de Código (Clean Architecture)
+1. **Capas Estrictas:** - `controllers/`: Solo manejan req/res HTTP. Extraen datos, llaman al servicio y devuelven respuestas estándar. CERO lógica de negocio.
+   - `services/`: Contienen toda la lógica de negocio, validaciones con Zod y consultas a DB (Drizzle). No saben qué es Express.
+   - `middlewares/`: Exclusivos para intercepción (ej. JWT Auth).
+2. **Manejo de Errores:** Todos los servicios deben lanzar clases de error personalizadas (ej. `AuthError`, `InfraccionesError`) con una propiedad `code`. El controlador mapea este `code` a un HTTP Status Code estricto usando un `Record<ErrorCode, number>`.
+3. **Formato de Respuesta API:** ESTRICTAMENTE `{ success: true, data: result }` para éxito, y `{ success: false, code: 'ERROR_CODE', error: 'Mensaje' }` para fallos.
+4. **Seguridad por Defecto:** - Prevención IDOR: Toda operación sobre una infracción debe validar `oficial_id = req.user.id`.
+   - Idempotencia: Los inserts masivos usan `.onConflictDoNothing({ target: offline_sync_id })`.
+5. **Convenciones:** `snake_case` para DB y payloads JSON. `camelCase` para variables/funciones en TS. Mensajes de error en Español.
+
+## Resumen de Historias de Usuario (HUs) Activas
+- **HU001 (Sincronización Offline):** Oficiales envían lote de infracciones. El sistema alerta si el vehículo tiene reporte de robo o adeudos. Permite adjuntar fotos (evidencias) post-sync, guardadas en `/uploads/` con rutas relativas.
+- **HU002 (Autenticación):** Login con JWT y `bcrypt`. Regla crítica: **Sesión única por dispositivo**. El `device_id` se rota en BD al hacer login, invalidando tokens previos.
+- **HU003 (Logística de Grúas):** Transición de estado a `esperando_grua`. Algoritmo debe priorizar por tipo de infracción y cercanía geográfica. Si hay empate, gana la más antigua. Retrasos > 15 mins generan alerta.
+- **HU004-HU021 (Futuras):** Dashboards admin, auditoría en JSON, y comunicación con corralones y SEMOVI.
+
+## Stack
+- Node.js + TS (Strict Mode)
+- Express 5
+- Drizzle ORM + PostgreSQL 15 (pgcrypto UUIDs)
+- Zod, jsonwebtoken, bcrypt, multer
